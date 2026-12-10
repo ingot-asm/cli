@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { shell: sh,   awk: awk }
+          - { shell: dash, awk: mawk }
+          - { shell: "busybox sh", awk: "busybox awk" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shells and awks
+        run: sudo apt-get update -q && sudo apt-get install -yq dash mawk busybox
+      - name: Tests (${{ matrix.shell }}, ${{ matrix.awk }})
+        env:
+          SHELL_UNDER_TEST: ${{ matrix.shell }}
+          AWK: ${{ matrix.awk }}
+        run: sh tests/run.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests (BSD userland, /bin/sh, the system awk)
+        run: sh tests/run.sh

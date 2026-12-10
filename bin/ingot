@@ -1,0 +1,15 @@
+#!/bin/sh
+# ingot — the Ingot package manager (https://github.com/ingot-asm/cli).
+# POSIX sh + git + awk. `ingot help` lists the commands.
+set -u
+# find lib/ and share/ next to this script, through symlinks
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+here=$(cd "$(dirname "$self")/.." && pwd -P)
+LIB=$here/lib
+SHARE=$here/share
+. "$LIB/ingot.sh"
+main "$@"
